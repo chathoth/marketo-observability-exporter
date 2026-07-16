@@ -1,0 +1,31 @@
+name: ci
+
+# Safe to run the full test suite in CI - it only ever talks to the
+# local dev server, never a production Marketo instance, so there are
+# no credentials to manage and no external dependency at all.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -e .
+          pip install fastapi uvicorn pytest
+
+      - name: pytest
+        run: pytest tests/ -v
